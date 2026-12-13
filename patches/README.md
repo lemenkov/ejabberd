@@ -20,7 +20,15 @@ It contains:
   flags;
 - sending an AP-REP only when the client requested mutual authentication;
 - skipping unsupported keytab enctypes instead of rejecting the whole
-  keytab, and treating kvno 0 as a wildcard.
+  keytab, and treating kvno 0 as a wildcard;
+- eunit coverage for integrity-only wrap/unwrap, the replay callback,
+  constant-time comparison, keytab enctype skipping, kvno wildcards, and
+  keytab file errors.
+
+This extends the open
+[kerlberos PR #3](https://github.com/arekinath/kerlberos/pull/3) with the
+missing `wrap/3` export and the acceptor hardening above. The branch is
+published as `lemenkov/kerlberos:sasl-gssapi`.
 
 Apply it in a kerlberos checkout:
 
@@ -33,7 +41,7 @@ rebar3 compile
 ```
 
 `xmpp-sasl-registry.patch` applies on top of the previously pinned
-`xmpp` dependency (`1f05bf01caa9b3ed4e5dcf2f278f3044c928115d`). It adds
+`xmpp` dependency (`479e5ae578021eee846402074b02d31e742040af`). It adds
 `xmpp_sasl:register_mechanism/2`, `unregister_mechanism/1`, and
 `registered_mechanisms/0`, and makes `listmech/0` and `get_mod/1` consult
 the registry.
@@ -42,7 +50,7 @@ The dependency pins in `rebar.config` point at forks containing these
 changes:
 
 - `git@github.com:lemenkov/kerlberos.git`
-  `a5b73cb8a678d4ca8ab8fbe47b6866265ef3240b`
+  `b7d5c0abc629e7f8a5c90bde56e0f9bf50427295`
 - `git@github.com:lemenkov/xmpp.git`
   `d476fc0d5da7d9acea88f35d2970ad57648b7e80`
 
