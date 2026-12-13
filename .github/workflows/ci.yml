@@ -102,6 +102,7 @@ jobs:
         shellcheck rel/setup-dev.sh
         shellcheck rel/setup-relive.sh
         shellcheck test/ejabberd_SUITE_data/gencerts.sh
+        shellcheck test/gssapi_kdc.sh
         shellcheck tools/captcha.sh
         shellcheck tools/dl_invites_page_deps.sh
         shellcheck tools/emacs-indent.sh
@@ -118,6 +119,34 @@ jobs:
       if: matrix.otp > '25'
 
     - run: make install -s
+
+  ################################################### SASL GSSAPI / KDC #####
+
+  gssapi-kdc:
+    needs: compile
+    runs-on: ubuntu-24.04-arm
+    env:
+      ImageOS: ubuntu24
+
+    steps:
+
+    - uses: erlef/setup-beam@v1
+      with:
+        otp-version: '28'
+
+    - uses: actions/download-artifact@v8
+      with:
+        name: compiled-28
+    - run: tar -xf compiled.tar
+
+    - run: sudo apt-get update
+    - run: >-
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y
+        libexpat1-dev libgd-dev libpam0g-dev libsqlite3-dev libwebp-dev
+        libyaml-dev krb5-kdc krb5-admin-server
+
+    - name: Run real-KDC SASL GSSAPI test
+      run: make gssapi-kdc
 
   ######################################################### Dynamic Tests #####
 
