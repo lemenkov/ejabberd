@@ -55,3 +55,8 @@ changes:
   `d476fc0d5da7d9acea88f35d2970ad57648b7e80`
 
 The two patch files are kept for review and as an upstreaming reference.
+
+Upstream drafts:
+
+- <https://github.com/processone/xmpp/pull/124>
+- <https://github.com/arekinath/kerlberos/pull/5>
