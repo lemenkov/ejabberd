@@ -46,6 +46,7 @@
      fast_tls,
      fast_xml,
      fast_yaml,
+     kerlberos,
      p1_acme,
      p1_utils,
      pkix,

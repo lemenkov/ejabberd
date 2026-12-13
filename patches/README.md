@@ -1,0 +1,43 @@
+# SASL GSSAPI prototype patches
+
+`kerlberos-sasl-gssapi.patch` applies on top of
+[`kerlberos`](https://github.com/arekinath/kerlberos) `v2.0.3`
+(commit `b6a27d1cc6650eff9567d17ac7b71955f8e4d921`).
+
+It contains:
+
+- the integrity-only `GSS_Wrap` / `GSS_Unwrap` support needed by RFC 4752
+  (upstream PR #3), plus the missing `wrap/3` export;
+- an application-supplied `replay_check` callback, invoked with
+  `{Crealm, CName, CTime, CUSec, SRealm, SName}`;
+- constant-time MAC/checksum comparisons in `gss_krb5` and `krb_crypto`
+  using `crypto:hash_equals/2`;
+- rejection of a mismatched fallback checksum instead of a crashing
+  pattern match;
+- rejection of missing authenticator checksums unless the caller sets
+  `allow_missing_checksum => true`;
+- validation of the ticket `starttime` and the `invalid`/`postdated`
+  flags;
+- sending an AP-REP only when the client requested mutual authentication;
+- skipping unsupported keytab enctypes instead of rejecting the whole
+  keytab, and treating kvno 0 as a wildcard.
+
+Apply it in a kerlberos checkout:
+
+```sh
+git clone https://github.com/arekinath/kerlberos
+cd kerlberos
+git checkout v2.0.3
+git apply /path/to/kerlberos-sasl-gssapi.patch
+rebar3 compile
+```
+
+`xmpp-sasl-registry.patch` applies on top of the pinned `xmpp`
+dependency (`1f05bf01caa9b3ed4e5dcf2f278f3044c928115d`). It adds
+`xmpp_sasl:register_mechanism/2`, `unregister_mechanism/1`, and
+`registered_mechanisms/0`, and makes `listmech/0` and `get_mod/1` consult
+the registry.
+
+The prototype uses `_checkouts/kerlberos` and `_checkouts/xmpp` symlinks
+to patched checkouts. A production branch should pin a fork or a released
+tag that includes these changes.

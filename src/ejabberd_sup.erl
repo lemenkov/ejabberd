@@ -66,6 +66,7 @@ init([]) ->
 	   worker(ejabberd_captcha),
 	   worker(ejabberd_acme),
 	   worker(ejabberd_auth),
+	   worker(ejabberd_sasl_gssapi_cache),
 	   worker(ejabberd_oauth),
 	   worker(ejabberd_batch)]}}.
 

@@ -145,6 +145,10 @@
 -export([s2s_tls_compression/0, s2s_tls_compression/1]).
 -export([s2s_use_starttls/0, s2s_use_starttls/1]).
 -export([s2s_zlib/0, s2s_zlib/1]).
+-export([sasl_gssapi_max_skew/0, sasl_gssapi_max_skew/1]).
+-export([sasl_gssapi_service/0, sasl_gssapi_service/1]).
+-export([sasl_keytab/0, sasl_keytab/1]).
+-export([sasl_realm/0, sasl_realm/1]).
 -export([shaper/0]).
 -export([shaper_rules/0, shaper_rules/1]).
 -export([sm_cache_life_time/0]).
@@ -998,6 +1002,34 @@ s2s_zlib() ->
 -spec s2s_zlib(global | binary()) -> boolean().
 s2s_zlib(Host) ->
     ejabberd_config:get_option({s2s_zlib, Host}).
+
+-spec sasl_gssapi_max_skew() -> pos_integer().
+sasl_gssapi_max_skew() ->
+    sasl_gssapi_max_skew(global).
+-spec sasl_gssapi_max_skew(global | binary()) -> pos_integer().
+sasl_gssapi_max_skew(Host) ->
+    ejabberd_config:get_option({sasl_gssapi_max_skew, Host}).
+
+-spec sasl_gssapi_service() -> binary().
+sasl_gssapi_service() ->
+    sasl_gssapi_service(global).
+-spec sasl_gssapi_service(global | binary()) -> binary().
+sasl_gssapi_service(Host) ->
+    ejabberd_config:get_option({sasl_gssapi_service, Host}).
+
+-spec sasl_keytab() -> 'undefined' | binary().
+sasl_keytab() ->
+    sasl_keytab(global).
+-spec sasl_keytab(global | binary()) -> 'undefined' | binary().
+sasl_keytab(Host) ->
+    ejabberd_config:get_option({sasl_keytab, Host}).
+
+-spec sasl_realm() -> 'undefined' | binary().
+sasl_realm() ->
+    sasl_realm(global).
+-spec sasl_realm(global | binary()) -> 'undefined' | binary().
+sasl_realm(Host) ->
+    ejabberd_config:get_option({sasl_realm, Host}).
 
 -spec shaper() -> #{atom()=>ejabberd_shaper:shaper_rate()}.
 shaper() ->

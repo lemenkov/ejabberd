@@ -19,6 +19,15 @@ hosts:
 
 loglevel: info
 
+## Kerberos V5 (GSSAPI) SASL authentication.
+## The keytab must contain xmpp/<host>@<realm> service principals.
+## GSSAPI is only offered over TLS. Users authenticated by Kerberos must
+## also exist in the configured auth_method backend.
+# sasl_realm: "EXAMPLE.COM"
+# sasl_keytab: "/etc/ejabberd/krb5.keytab"
+# sasl_gssapi_service: "xmpp"
+# sasl_gssapi_max_skew: 300
+
 ## If you already have certificates, list them here
 # certfiles:
 #  - /etc/letsencrypt/live/domain.tld/fullchain.pem

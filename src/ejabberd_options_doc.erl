@@ -630,6 +630,34 @@ doc() ->
                "For convenience, the value of 'Mechanism' is case-insensitive. "
                "The default value is an empty list, i.e. no mechanisms "
                "are disabled by default.")}},
+     {sasl_realm,
+      #{value => "Realm",
+        note => "added in 26.12",
+        desc =>
+            ?T("Kerberos realm used by the GSSAPI SASL mechanism. If unset, "
+               "the realm is taken from the matching xmpp/<host> principal "
+               "in the configured keytab.")}},
+     {sasl_keytab,
+      #{value => "Path",
+        note => "added in 26.12",
+        desc =>
+            ?T("Path to a MIT-format Kerberos keytab containing the "
+               "xmpp/<host>@<realm> service principals. Setting this option "
+               "enables the GSSAPI SASL mechanism. The mechanism is only "
+               "offered over TLS; users authenticated by Kerberos must also "
+               "exist in the configured auth_method backend.")}},
+     {sasl_gssapi_service,
+      #{value => "Service",
+        note => "added in 26.12",
+        desc =>
+            ?T("Kerberos service name used by the GSSAPI SASL mechanism. "
+               "The default value is 'xmpp'.")}},
+     {sasl_gssapi_max_skew,
+      #{value => "Seconds",
+        note => "added in 26.12",
+        desc =>
+            ?T("Maximum allowed clock skew for Kerberos authenticators, in "
+               "seconds. The default value is 300.")}},
      {domain_balancing,
       #{value => "{Domain: Options}",
         desc =>

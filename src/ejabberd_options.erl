@@ -151,6 +151,14 @@ opt_type(disable_sasl_mechanisms) ->
       econf:and_then(
 	econf:binary(),
 	fun str:to_upper/1));
+opt_type(sasl_keytab) ->
+    econf:file();
+opt_type(sasl_realm) ->
+    econf:binary();
+opt_type(sasl_gssapi_service) ->
+    econf:binary();
+opt_type(sasl_gssapi_max_skew) ->
+    econf:pos_int();
 opt_type(domain_balancing) ->
     econf:map(
       econf:domain(),
@@ -596,6 +604,10 @@ options() ->
      {define_macro, []},
      {disable_sasl_scram_downgrade_protection, false},
      {disable_sasl_mechanisms, []},
+     {sasl_keytab, undefined},
+     {sasl_realm, undefined},
+     {sasl_gssapi_service, <<"xmpp">>},
+     {sasl_gssapi_max_skew, 300},
      {domain_balancing, #{}},
      {ext_api_headers, <<>>},
      {ext_api_http_pool_size, 100},
