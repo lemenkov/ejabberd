@@ -25,19 +25,25 @@ It contains:
 Apply it in a kerlberos checkout:
 
 ```sh
-git clone https://github.com/arekinath/kerlberos
+git clone git@github.com:arekinath/kerlberos.git
 cd kerlberos
 git checkout v2.0.3
 git apply /path/to/kerlberos-sasl-gssapi.patch
 rebar3 compile
 ```
 
-`xmpp-sasl-registry.patch` applies on top of the pinned `xmpp`
-dependency (`1f05bf01caa9b3ed4e5dcf2f278f3044c928115d`). It adds
+`xmpp-sasl-registry.patch` applies on top of the previously pinned
+`xmpp` dependency (`1f05bf01caa9b3ed4e5dcf2f278f3044c928115d`). It adds
 `xmpp_sasl:register_mechanism/2`, `unregister_mechanism/1`, and
 `registered_mechanisms/0`, and makes `listmech/0` and `get_mod/1` consult
 the registry.
 
-The prototype uses `_checkouts/kerlberos` and `_checkouts/xmpp` symlinks
-to patched checkouts. A production branch should pin a fork or a released
-tag that includes these changes.
+The dependency pins in `rebar.config` point at forks containing these
+changes:
+
+- `git@github.com:lemenkov/kerlberos.git`
+  `a5b73cb8a678d4ca8ab8fbe47b6866265ef3240b`
+- `git@github.com:lemenkov/xmpp.git`
+  `5c6e051d31c25f37fe13b132a4c9051d36e0a753`
+
+The two patch files are kept for review and as an upstreaming reference.
