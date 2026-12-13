@@ -49,9 +49,9 @@ the registry.
 The dependency pins in `rebar.config` point at forks containing these
 changes:
 
-- `git@github.com:lemenkov/kerlberos.git`
+- `https://github.com/lemenkov/kerlberos.git`
   `b7d5c0abc629e7f8a5c90bde56e0f9bf50427295`
-- `git@github.com:lemenkov/xmpp.git`
+- `https://github.com/lemenkov/xmpp.git`
   `d476fc0d5da7d9acea88f35d2970ad57648b7e80`
 
 The two patch files are kept for review and as an upstreaming reference.
