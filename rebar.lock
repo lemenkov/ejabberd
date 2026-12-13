@@ -32,7 +32,7 @@
  {<<"uuid">>,{pkg,<<"uuid_erl">>,<<"2.0.7">>},0},
  {<<"xmpp">>,
   {git,"git@github.com:lemenkov/xmpp.git",
-       {ref,"5c6e051d31c25f37fe13b132a4c9051d36e0a753"}},
+       {ref,"d476fc0d5da7d9acea88f35d2970ad57648b7e80"}},
   0},
  {<<"yconf">>,{pkg,<<"yconf">>,<<"1.0.23">>},0}]}.
 [

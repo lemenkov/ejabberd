@@ -44,6 +44,6 @@ changes:
 - `git@github.com:lemenkov/kerlberos.git`
   `a5b73cb8a678d4ca8ab8fbe47b6866265ef3240b`
 - `git@github.com:lemenkov/xmpp.git`
-  `5c6e051d31c25f37fe13b132a4c9051d36e0a753`
+  `d476fc0d5da7d9acea88f35d2970ad57648b7e80`
 
 The two patch files are kept for review and as an upstreaming reference.
