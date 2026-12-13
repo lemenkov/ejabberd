@@ -50,7 +50,7 @@ The dependency pins in `rebar.config` point at forks containing these
 changes:
 
 - `https://github.com/lemenkov/kerlberos.git`
-  `b7d5c0abc629e7f8a5c90bde56e0f9bf50427295`
+  `25850816ad4e7c5f42b9aec88decc5df8e66b02d`
 - `https://github.com/lemenkov/xmpp.git`
   `d476fc0d5da7d9acea88f35d2970ad57648b7e80`
 

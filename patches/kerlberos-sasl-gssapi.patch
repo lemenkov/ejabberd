@@ -1,5 +1,5 @@
 diff --git a/src/gss_krb5.erl b/src/gss_krb5.erl
-index 07dfbf7..2083ded 100644
+index 07dfbf7..c85f954 100644
 --- a/src/gss_krb5.erl
 +++ b/src/gss_krb5.erl
 @@ -45,6 +45,7 @@
@@ -17,7 +17,7 @@ index 07dfbf7..2083ded 100644
 -    if
 -        (OurCksum =:= Cksum) -> ok;
 -        true -> error({bad_checksum, OurCksum, Cksum})
-+    case const_equal(OurCksum, Cksum) of
++    case krb_crypto:const_equal(OurCksum, Cksum) of
 +        true -> ok;
 +        false -> error({bad_checksum, OurCksum, Cksum})
      end.
@@ -67,7 +67,7 @@ index 07dfbf7..2083ded 100644
 +    <<Data:DataLen/binary, Cksum:EC/binary>> = EData1,
 +    Plain = iolist_to_binary([Data, Header]),
 +    OurCksum = krb_crypto:checksum(Key, Plain, #{usage => Usage}),
-+    case const_equal(OurCksum, Cksum) of
++    case krb_crypto:const_equal(OurCksum, Cksum) of
 +        true -> Data;
 +        false -> error({bad_checksum, OurCksum, Cksum})
 +    end.
@@ -163,20 +163,20 @@ index 07dfbf7..2083ded 100644
 -                            if
 -                                Mic =:= OurMic ->
 -                                    accept_send_rep(A, S2);
-+                            case const_equal(Mic, OurMic) of
++                            case krb_crypto:const_equal(Mic, OurMic) of
                                  true ->
 +                                    accept_send_rep(A, S2);
 +                                false ->
                                      init_error(Realm, Service,
                                          'KRB_AP_ERR_BAD_INTEGRITY', S2)
                              end;
-@@ -796,12 +869,50 @@ accept_auth(A, S0 = #?MODULE{tktkey = TktKey, opts = C,
+@@ -796,12 +869,44 @@ accept_auth(A, S0 = #?MODULE{tktkey = TktKey, opts = C,
                  #'Checksum'{cksumtype = CTypeI, checksum = Ch} ->
                      OurC = krb_crypto:checksum(CKey, <<>>,
                          #{usage => app_data_cksum}),
 -                    Ch = OurC,
 -                    accept_send_rep(A, S2)
-+                    case const_equal(Ch, OurC) of
++                    case krb_crypto:const_equal(Ch, OurC) of
 +                        true -> accept_send_rep(A, S2);
 +                        false ->
 +                            init_error(Realm, Service,
@@ -199,12 +199,6 @@ index 07dfbf7..2083ded 100644
 +            ok
 +    end.
 +
-+const_equal(A, B) when is_binary(A), is_binary(B),
-+                       byte_size(A) =:= byte_size(B) ->
-+    crypto:hash_equals(A, B);
-+const_equal(_, _) ->
-+    false.
-+
 +accept_send_rep(A = #'Authenticator'{ctime = CTime, cusec = CUSec},
 +                S0 = #?MODULE{opts = C, us = {Realm, SName},
 +                              them = {CRealm, CName}}) ->
@@ -224,7 +218,7 @@ index 07dfbf7..2083ded 100644
      Mutual = maps:get(mutual_auth, C, false),
      case Mutual of
          false ->
-@@ -972,16 +1083,24 @@ get_mic(Message, S0 = #?MODULE{continue = undefined}) ->
+@@ -972,16 +1077,24 @@ get_mic(Message, S0 = #?MODULE{continue = undefined}) ->
  %% A Wrap Token should be transported to the other party without any additional
  %% information.
  -spec wrap(message(), state()) ->
@@ -251,7 +245,7 @@ index 07dfbf7..2083ded 100644
              TokenRec = encrypt_v1_wrap_token(IKey, Party, Seq0, Message),
              MechData = encode_token(TokenRec),
              Token = gss_token:encode_initial(?'id-mech-krb5', MechData),
-@@ -992,7 +1111,10 @@ wrap(Message, S0 = #?MODULE{continue = undefined}) ->
+@@ -992,7 +1105,10 @@ wrap(Message, S0 = #?MODULE{continue = undefined}) ->
                  acceptor -> gss_acceptor_seal;
                  initiator -> gss_initiator_seal
              end,
@@ -263,7 +257,7 @@ index 07dfbf7..2083ded 100644
              Flags1 = case Party of
                  acceptor -> sets:add_element(sent_by_acceptor, Flags0);
                  _ -> Flags0
-@@ -1001,10 +1123,20 @@ wrap(Message, S0 = #?MODULE{continue = undefined}) ->
+@@ -1001,10 +1117,20 @@ wrap(Message, S0 = #?MODULE{continue = undefined}) ->
                  undefined -> {IKey, Flags1};
                  _ -> {ACKey, sets:add_element(acceptor_subkey, Flags1)}
              end,
@@ -288,7 +282,7 @@ index 07dfbf7..2083ded 100644
      end.
  
  %% @doc Validates and unpacks a Wrap token which has been received, returning
-@@ -1016,9 +1148,8 @@ wrap(Message, S0 = #?MODULE{continue = undefined}) ->
+@@ -1016,9 +1142,8 @@ wrap(Message, S0 = #?MODULE{continue = undefined}) ->
  unwrap(Token, S0 = #?MODULE{continue = undefined}) ->
      #?MODULE{opts = C, ikey = IKey, ackey = ACKey, rseq = RSeq0,
               party = Party} = S0,
@@ -299,7 +293,7 @@ index 07dfbf7..2083ded 100644
      case decode_token(Token) of
          T0 = #wrap_token_v2{flags = Flags, seq = RSeq0} ->
              Usage = case Party of
-@@ -1029,12 +1160,26 @@ unwrap(Token, S0 = #?MODULE{continue = undefined}) ->
+@@ -1029,12 +1154,26 @@ unwrap(Token, S0 = #?MODULE{continue = undefined}) ->
                  true -> ACKey;
                  false -> IKey
              end,
@@ -332,7 +326,7 @@ index 07dfbf7..2083ded 100644
              end;
          #wrap_token_v2{seq = OtherSeq} when OtherSeq < RSeq0 ->
              {error, duplicate_token, S0};
-@@ -1145,4 +1290,26 @@ rotate_bytes_wrap_test() ->
+@@ -1145,4 +1284,26 @@ rotate_bytes_wrap_test() ->
      ?assertMatch(<<6,7,8,1,2,3,4,5>>, rotate_bytes(Bytes0, 11)),
      ?assertMatch(Bytes0, unrotate_bytes(<<6,7,8,1,2,3,4,5>>, 11)).
  
@@ -347,9 +341,9 @@ index 07dfbf7..2083ded 100644
 +    ?assertMatch({ok, <<"hello">>, _}, unwrap(Token, S1)).
 +
 +const_equal_test() ->
-+    ?assert(const_equal(<<1,2,3>>, <<1,2,3>>)),
-+    ?assertNot(const_equal(<<1,2,3>>, <<1,2,4>>)),
-+    ?assertNot(const_equal(<<1,2>>, <<1,2,3>>)).
++    ?assert(krb_crypto:const_equal(<<1,2,3>>, <<1,2,3>>)),
++    ?assertNot(krb_crypto:const_equal(<<1,2,3>>, <<1,2,4>>)),
++    ?assertNot(krb_crypto:const_equal(<<1,2>>, <<1,2,3>>)).
 +
 +replay_callback_test() ->
 +    ?assertEqual(ok, check_replay(replay, #{})),
@@ -360,10 +354,18 @@ index 07dfbf7..2083ded 100644
 +
  -endif.
 diff --git a/src/krb_crypto.erl b/src/krb_crypto.erl
-index 37b7b14..fa0410d 100644
+index 37b7b14..6494db1 100644
 --- a/src/krb_crypto.erl
 +++ b/src/krb_crypto.erl
-@@ -450,9 +450,9 @@ one_time(rc4_hmac, Key, Data, Opts = #{encrypt := false}) ->
+@@ -42,6 +42,7 @@
+     base_key_to_ck_key/1,
+     key_etype/1,
+     key_ctype/1,
++    const_equal/2,
+     random_to_key/1]).
+ 
+ -export([base_key_to_triad/2]).
+@@ -450,9 +451,9 @@ one_time(rc4_hmac, Key, Data, Opts = #{encrypt := false}) ->
      PlainPart = crypto:crypto_one_time(rc4, K3, EncPart, false),
      <<Confounder:8/binary, Plain/binary>> = PlainPart,
      OurMAC = crypto:mac(hmac, md5, K2, [Confounder, Plain]),
@@ -376,7 +378,7 @@ index 37b7b14..fa0410d 100644
      end,
      Plain;
  one_time(E, _, _, _) -> error({unknown_etype, E}).
-@@ -503,9 +503,9 @@ de_mac_then_encrypt({_Kc, Ke, Ki}, IV, Data, Spec = #cryptspec{}) ->
+@@ -503,9 +504,9 @@ de_mac_then_encrypt({_Kc, Ke, Ki}, IV, Data, Spec = #cryptspec{}) ->
      <<Confounder:BlockSize/binary, MAC:MacLength/binary, PaddedData/binary>> = PostMAC,
      PreMAC = <<Confounder/binary, 0:MacLength/unit:8, PaddedData/binary>>,
      OurMAC = erlang:apply(MacMod, MacFun, MacArgs ++ [Ki, PreMAC, MacLength]),
@@ -389,7 +391,7 @@ index 37b7b14..fa0410d 100644
      end,
      PaddedData.
  
-@@ -518,9 +518,9 @@ de_encrypt_and_mac({_Kc, Ke, Ki}, IV, Data, Spec = #cryptspec{}) ->
+@@ -518,9 +519,9 @@ de_encrypt_and_mac({_Kc, Ke, Ki}, IV, Data, Spec = #cryptspec{}) ->
      <<Enc:EncLen/binary, HMAC/binary>> = Data,
      PreMAC = erlang:apply(EncMod, EncFun, EncArgs ++ [Ke, IV, Enc, false]),
      OurHMAC = erlang:apply(MacMod, MacFun, MacArgs ++ [Ki, PreMAC, MacLength]),
@@ -402,7 +404,7 @@ index 37b7b14..fa0410d 100644
      end,
      <<_Confounder:BlockSize/binary, Plain/binary>> = PreMAC,
      Plain.
-@@ -534,9 +534,9 @@ de_encrypt_then_mac({_Kc, Ke, Ki}, IV, Data, Spec = #cryptspec{}) ->
+@@ -534,9 +535,9 @@ de_encrypt_then_mac({_Kc, Ke, Ki}, IV, Data, Spec = #cryptspec{}) ->
      <<Enc:EncLen/binary, HMAC/binary>> = Data,
      IVEnc = iolist_to_binary([IV, Enc]),
      OurHMAC = erlang:apply(MacMod, MacFun, MacArgs ++ [Ki, IVEnc, MacLength]),
@@ -415,19 +417,40 @@ index 37b7b14..fa0410d 100644
      end,
      PreMAC = erlang:apply(EncMod, EncFun, EncArgs ++ [Ke, IV, Enc, false]),
      <<_Confounder:BlockSize/binary, Plain/binary>> = PreMAC,
-@@ -879,6 +879,12 @@ crc(State, N, B) ->
+@@ -879,6 +880,21 @@ crc(State, N, B) ->
      State2 = element(Idx + 1, ?crc_table) bxor (State bsr 8),
      crc(State2, N+1, B).
  
++-spec const_equal(binary(), binary()) -> boolean().
 +const_equal(A, B) when is_binary(A), is_binary(B),
 +                       byte_size(A) =:= byte_size(B) ->
-+    crypto:hash_equals(A, B);
++    case erlang:function_exported(crypto, hash_equals, 2) of
++        true -> crypto:hash_equals(A, B);
++        false -> const_equal_bytes(A, B, 0)
++    end;
 +const_equal(_, _) ->
 +    false.
++
++const_equal_bytes(<<>>, <<>>, Acc) ->
++    Acc =:= 0;
++const_equal_bytes(<<A, ARest/binary>>, <<B, BRest/binary>>, Acc) ->
++    const_equal_bytes(ARest, BRest, Acc bor (A bxor B)).
 +
  -ifdef(TEST).
  -include_lib("eunit/include/eunit.hrl").
  
+@@ -1046,4 +1062,11 @@ pcap_4_test() ->
+     Input = base64:decode(<<"MBqgERgPMjAyMTA1MTgwNDE2NTNaoQUCAwr2Cg==">>),
+     ?assertMatch(Input, decrypt(BaseKey, Output, #{usage => as_req_pa_enc_ts})).
+ 
++const_equal_test() ->
++    ?assert(const_equal(<<1,2,3>>, <<1,2,3>>)),
++    ?assertNot(const_equal(<<1,2,3>>, <<1,2,4>>)),
++    ?assertNot(const_equal(<<1,2>>, <<1,2,3>>)),
++    ?assert(const_equal_bytes(<<1,2,3>>, <<1,2,3>>, 0)),
++    ?assertNot(const_equal_bytes(<<1,2,3>>, <<1,2,4>>, 0)).
++
+ -endif.
 diff --git a/src/krb_mit_keytab.erl b/src/krb_mit_keytab.erl
 index 2d22adc..84612f7 100644
 --- a/src/krb_mit_keytab.erl

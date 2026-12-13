@@ -12,7 +12,7 @@
  {<<"jose">>,{pkg,<<"jose">>,<<"1.11.13">>},0},
  {<<"kerlberos">>,
   {git,"https://github.com/lemenkov/kerlberos.git",
-       {ref,"b7d5c0abc629e7f8a5c90bde56e0f9bf50427295"}},
+       {ref,"25850816ad4e7c5f42b9aec88decc5df8e66b02d"}},
   0},
  {<<"lager">>,{pkg,<<"lager">>,<<"3.9.2">>},1},
  {<<"mqtree">>,{pkg,<<"mqtree">>,<<"1.0.20">>},0},
